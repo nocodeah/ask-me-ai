@@ -6,7 +6,7 @@ export default {
       return Response.json({
         status: "healthy",
         application: "Ask Me AI",
-        version: "1.0.0",
+        version: "1.0.1",
         environment: "development"
       });
     }

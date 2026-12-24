@@ -19,7 +19,7 @@ export default {
           {
             messages: [
               {role: "system", content: "You are a helpful AI assistant."},
-              {role: "user", content: "Explain what a RAG system is in two sentences."
+              {role: "user", content: "Explain what a RAG system is in two sentences."}
             ],
             max_completion_tokens: 100
           }

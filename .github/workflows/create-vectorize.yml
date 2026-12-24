@@ -1,9 +1,9 @@
 name: Create Vectorize Index
 
-on: 
+on:
   workflow_dispatch:
 
-permissions: 
+permissions:
   contents: read
 
 jobs:
@@ -15,12 +15,7 @@ jobs:
         uses: actions/checkout@v5
 
       - name: Create Vectorize index
-        run: 
-          npx wrangler@latest vectorize create knowledge-base-index \
-            --dimensions=768 \
-            --metric=cosine \
-            --description="Enterprise AI Knowledge Assistant document embeddings"
-
+        run: npx wrangler@latest vectorize create knowledge-base-index --preset="@cf/baai/bge-base-en-v1.5" --description="Enterprise AI Knowledge Assistant document embeddings"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

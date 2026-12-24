@@ -11,6 +11,37 @@ export default {
       });
     }
 
+    // AI model test
+    if (request.method === "GET" && url.pathname === "/api/ai/test") {
+      try {
+        const response = await env.AI.run(
+          "@cf/zai-org/glm-4.7-flash",
+          {
+            messages: [
+              {role: "system", content: "You are a helpful AI assistant."},
+              {role: "user", content: "Explain what a RAG system is in two sentences."
+            ],
+            max_completion_tokens: 100
+          }
+        );
+        return Response.json({
+          status: "success",
+          model: "@cf/zai-org/glm-4.7-flash",
+          result: response
+        });
+        
+      } catch (error) {
+        return Response.json(
+          {
+            status: "failed",
+            error: "AI inference failed",
+            details: error.message
+          },
+          { status: 503 }
+        );
+      }
+    }
+
     return Response.json({
       error: "Endpoint not found"
     }, {

@@ -103,7 +103,7 @@ export default {
         // Prepare vectors for Vectorize
         const vectors = documents.map((doc, index) => ({
             id: doc.id,
-            values: embeddingResponse.data.[index],
+            values: embeddingResponse.data[index],
             metadata: {
               title: doc.title,
               category: doc.category,

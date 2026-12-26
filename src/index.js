@@ -64,6 +64,75 @@ export default {
       }
     }
 
+    // Temporary sample knowledge ingestion
+    if (request.method === "GET" && url.pathname === "/api/knowledge/seed") {
+      try {
+        const documents = [
+          {
+            id: "doc-001",
+            title: "Employee Leave Policy",
+            category: "human-resource",
+            text: "Employees must submit annual leave requests through the company's leave management system. Leave requests should be approved by their reporting manager before the employee takes leave."
+          },
+          {
+            id: "doc-002",
+            title: "Password Security Policy",
+            category: "information-security",
+            text: "Employees must protect their account passwords and must never share passwords with colleagues. Suspicious login activity should be reported to the IT security team."
+          },
+          {
+            id: "doc-003",
+            title: "Expense Reimbursement Policy",
+            category: "finance",
+            text: "Employees submitting business expense claims must provide supporting receipts. Expense claims must be reviewed and approved by the appropriate manager before reimbursement."
+          }
+        ];
+
+        // Generate embeddings
+        const embeddingResponse = await env.AI.run(
+          "@cf/baai/bge-base-en-v1.5",
+          {
+            text: documents.map(doc => doc.text)
+          }
+        );
+
+        if (!embeddingResponse.data || embeddingResponse.data.length !== documents.length) {
+          throw new Error("Embedding generation failed");
+        }
+
+        // Prepare vectors for Vectorize
+        const vectors = documents.map((doc, index) => ({
+            id: doc.id,
+            values: embeddingResponse.data.[index],
+            metadata: {
+              title: doc.title,
+              category: doc.category,
+              text: doc.text
+            }
+          })
+        );
+
+        // Insert vectors
+        const result = await env.VECTORIZE.upsert(vectors);
+
+        return Response.json({
+          status: "success",
+          documents_processed: documents.length,
+          dimensions: embeddingResponse.data[0].length,
+          vectorize_result: result
+        });
+        
+      } catch (error) {
+        return Response.json(
+          {
+            status: "failed",
+            error: error.message
+          },
+          { status: 500 }
+        );
+      }
+    }
+
     return Response.json({
       error: "Endpoint not found"
     }, {

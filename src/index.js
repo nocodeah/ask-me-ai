@@ -42,6 +42,28 @@ export default {
       }
     }
 
+    // Vectorize binding test
+    if (request.method === "GET" && url.pathname === "/api/vectorize/test") {
+      try {
+        const details = await env.VECTORIZE.describe();
+        return Response.json({
+          status: "success",
+          index: "knowledge-base-index",
+          binding: "VECTORIZE",
+          details: details
+        });
+      } catch (error) {
+        return Response.json(
+          {
+            status: "failed",
+            error: "Vectorize connection failed",
+            details: error.message
+          },
+          {status: 503}
+        );
+      }
+    }
+
     return Response.json({
       error: "Endpoint not found"
     }, {

@@ -177,7 +177,7 @@ export default {
       try {
         const userQuery = "Can I take vacation without getting approval?";
 
-        const queryResponse = env.AI.run("@cf/baai/bge-base-en-v1.5", {text: [userQuery]});
+        const queryResponse = await env.AI.run("@cf/baai/bge-base-en-v1.5", {text: [userQuery]});
         const queryEmbedding = queryResponse.data?.[0];
 
         if (!queryEmbedding) {

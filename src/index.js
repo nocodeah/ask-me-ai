@@ -133,6 +133,45 @@ export default {
       }
     }
 
+    // Temporary semantic search test
+    if (request.method === "GET" && url.pathname === "/api/knowledge/search-test") {
+      try{
+        // Test question
+        const userQuery = "Can I take vacation without getting approval?";
+
+        // convert question into embedding
+        const queryResponse = await env.AI.run("@cf/baai/bge-base-en-v1.5", {text: [userQuery]});
+        if (!queryResponse.data || !queryResponse.data[0]){
+          throw new Error("Failed to generate query embedding");
+        }
+
+        // search vectorize
+        const searchResults = await env.VECTORIZE.query(
+          queryResponse.data[0],
+          {
+            topK: 3,
+            returnMetadata: "all"
+          }
+        );
+        
+        return Response.json({
+          status: "success",
+          question: userQuery,
+          results_found: searchResults.count,
+          matches: searchResults.matches
+        });
+      
+      } catch (error) {
+        return Response.json(
+          {
+            status: "failed",
+            error: error.message
+          },
+          {status: 500}
+        )
+      }
+    }
+
     return Response.json({
       error: "Endpoint not found"
     }, {

@@ -257,7 +257,7 @@ Provide an answer based on the retrieved context.
         // extract generated answer
         const answer = aiResponse.choices?.[0]?.message?.content ?? aiResponse.response;
         if (!answer) {
-          throw new Error(`AI answer returned no answer. Finish reason : ${aiResponse.choices?.[0]?.finish_reason || "unknown"}`
+          throw new Error(`AI answer returned no answer. Finish reason : ${aiResponse.choices?.[0]?.finish_reason || "unknown"}`);
         }
         return Response.json({
           status: "success",

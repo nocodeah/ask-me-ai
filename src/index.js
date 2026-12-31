@@ -250,16 +250,15 @@ Provide an answer based on the retrieved context.
                 `
               }
             ],
-            max_completion_tokens: 300
+            max_completion_tokens: 1000
           }
         );
         
         // extract generated answer
-        // DEBUG: Inspect the raw AI response
-        return Response.json({
-          status: "debug",
-          ai_response: aiResponse
-        });
+        const answer = aiResponse.choices?.[0]?.message?.content ?? aiResponse.response;
+        if (!answer) {
+          throw new Error(`AI answer returned no answer. Finish reason : ${aiResponse.choices?.[0]?.finish_reason || "unknown"}`
+        }
         return Response.json({
           status: "success",
           question: userQuery,

@@ -255,10 +255,11 @@ Provide an answer based on the retrieved context.
         );
         
         // extract generated answer
-        const answer = aiResponse.response ?? aiResponse.choices?.[0]?.message?.content;
-        if (!answer) {
-          throw new Error("AI model returned no answer");
-        }
+        // DEBUG: Inspect the raw AI response
+        return Response.json({
+          status: "debug",
+          ai_response: aiResponse
+        });
         return Response.json({
           status: "success",
           question: userQuery,

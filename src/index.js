@@ -64,7 +64,7 @@ export default {
       }
     }
 
-    // Temporary sample knowledge ingestion
+    // Seed knowleddge into D1 and Vectorize
     if (request.method === "GET" && url.pathname === "/api/knowledge/seed") {
       try {
         const documents = [
@@ -115,11 +115,32 @@ export default {
         // Insert vectors
         const result = await env.VECTORIZE.upsert(vectors);
 
+        // Prepare db insert/update statement
+        const statements = [];
+
+        for (const doc of documents) {
+          const chunkId = `${doc.id}-chunk-001`;
+          statements.push(
+            env.DB.prepare(`
+            INSERT INTO documents (document_id, title, category, status)
+            VALUES (?,?,?,'active')
+            ON CONFLICT(document_id)
+            DO UPDATE SET title=excluded.title, category=excluded.category, status='active', updated_at=CURRENT_TIMESTAMP
+            `).bind(
+              doc.id, doc.title, doc.category
+            )
+          );
+        }
+
+        // Execute D1 statements as a batch
+        const dbResult = await env.DB.batch(statements);
+
         return Response.json({
           status: "success",
           documents_processed: documents.length,
-          dimensions: embeddingResponse.data[0].length,
-          vectorize_result: result
+          chunks_processed: statements.length / 2,
+          vectorize_result: result,
+          d1_statements_executed: dbResult.length
         });
         
       } catch (error) {

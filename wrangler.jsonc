@@ -11,5 +11,12 @@
       "binding": "VECTORIZE",
       "index_name": "knowledge-base-index"
     }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "enterprise-ai-knowledge-db",
+      "database_id": "92416907-93b3-4aa7-94fe-4a68e6ab26fd"
+    }
   ]
 }

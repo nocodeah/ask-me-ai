@@ -418,6 +418,27 @@ Provide an answer based on the retrieved context.
       }
     }
 
+    // Temporary D1 connection test
+    if (request.method === "GET" && url.pathname === "/api/db/test") {
+      try {
+        const result = await env.DB.prepare("SELECT 1 AS connection_test").first();
+
+        return Response.json({
+          status: "success",
+          database: "ask-me-ai-db",
+          connection: result
+        });
+      } catch (error) {
+        return Response.json(
+          {
+            status: "failed",
+            error: error.message
+          },
+          { status: 500 }
+        );
+      }
+    }
+
     return Response.json({
       error: "Endpoint not found"
     }, {

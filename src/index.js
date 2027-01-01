@@ -120,6 +120,8 @@ export default {
 
         for (const doc of documents) {
           const chunkId = `${doc.id}-chunk-001`;
+
+          //insert documents
           statements.push(
             env.DB.prepare(`
             INSERT INTO documents (document_id, title, category, status)
@@ -128,6 +130,18 @@ export default {
             DO UPDATE SET title=excluded.title, category=excluded.category, status='active', updated_at=CURRENT_TIMESTAMP
             `).bind(
               doc.id, doc.title, doc.category
+            )
+          );
+
+          // insert document_chunks
+          statements.push(
+            env.DB.prepare(`
+            INSERT INTO document_chunks (chunk_id, document_id, chunk_index, content, vector_id)
+            VALUES (?,?,?,?,?)
+            ON CONFLICT(chunk_id)
+            DO UPDATE SET content=excluded.content, vector_id=excluded.vector_id
+            `).bind(
+              chunkId, doc.id, 1, doc.text, doc.id
             )
           );
         }

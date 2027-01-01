@@ -325,7 +325,7 @@ Provide an answer based on the retrieved context.
         );
         const matches = searchResults.matches || [];
 
-        if (matches.length =< 0) {
+        if (matches.length <= 0) {
           return Response.json({
             status: "no_context",
             question: userQuery,
